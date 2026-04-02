@@ -4,151 +4,197 @@ import java.awt.event.KeyEvent;
 import edu.princeton.cs.introcs.StdDraw;
 
 public class Game {
+	private double smallBallVelocity = 0.005;
+	private double bigBallVelocity = 0.01;
+	private int ballCount = 3;
+	private double[] ballX;
+	private double[] ballY;
+	private double[] ballXVelocity;
+	private double[] ballYVelocity;
+	private double radius = 0.025;
+	private int score = 0;
+	private int highscore = 0;
+	private double playerX = 0.5;
+	private double playerY = 0.5;
+	private double playerSpeed = 0.01;
+	private long scoreTimer;
+	private long ballAddTimer;
+
+	public Game() {
+		scoreTimer = System.currentTimeMillis();
+		ballAddTimer = System.currentTimeMillis();
+		initializeBalls();
+	}
 
 	public static void main(String[] args) {
-		double lv = 0.005;
-		double uv = 0.01;
-		int b = 3;
-		double r = 0.025;
-		int s = 0;
-		int hs = 0;
-		double px = 0.5;
-		double py = 0.5;
-		double ps = 0.01;
-		double[] bx = new double[b];
-		double[] bY = new double[b];
-		double[] bxv = new double[b];
-		double[] bYv = new double[b];
+		Game game = new Game();
+		game.run();
+	}
+
+	private void initializeBalls() {
+		ballX = new double[ballCount];
+		ballY = new double[ballCount];
+		ballXVelocity = new double[ballCount];
+		ballYVelocity = new double[ballCount];
 		
-		for(int i = 0; i < b; i++) {
-			bx[i] = Math.random();
-			bY[i] = Math.random();
-			bxv[i] = Math.random() * (uv - lv) + lv;
-			bYv[i] = Math.random() * (uv - lv) + lv;
+		for(int i = 0; i < ballCount; i++) {
+			ballX[i] = Math.random();
+			ballY[i] = Math.random();
+			ballXVelocity[i] = Math.random() * (bigBallVelocity - smallBallVelocity) + smallBallVelocity;
+			ballYVelocity[i] = Math.random() * (bigBallVelocity - smallBallVelocity) + smallBallVelocity;
 		}
-		
+	}
+
+	private void run() {
 		StdDraw.enableDoubleBuffering();
 		
-		long st = System.currentTimeMillis();
-		long dt = System.currentTimeMillis();
-		
 		while (true) {
-			
 			StdDraw.clear();
-			boolean c = false;
-			for(int i = 0; i < b; i++) {
-				
 			
-				bx[i] = bx[i] + bxv[i];
-				bY[i] = bY[i] + bYv[i];
-				if(bx[i] + r > 1 || bx[i] - r < 0) { 
-					bxv[i] = -bxv[i];
-				}
-				if(bY[i] + r > 1 || bY[i] - r < 0) { 
-					bYv[i] = -bYv[i];
-				}
-				for(int j = 0; j < b; j++) {
-					if(i != j) {
-						double d = Math.sqrt(Math.pow(bx[i] - bx[j], 2) + Math.pow(bY[i] - bY[j], 2));
-						if(d < 2 * r) {
-							bxv[i] = -bxv[i];
-							bYv[i] = -bYv[i];
-						}
-					}
-				}
-				
-				double d = Math.sqrt(Math.pow(bx[i] - px, 2) + Math.pow(bY[i] - py, 2));
-				if(d < 2 * r) {
-					c = true;
-				}
-			}
+			updateBalls();
+			checkPlayerCollided();
+			handlePlayerInput();
+			constrainPlayerPosition();
+			updateScore();
+			addNewBall();
 			
-			if(c) {
-				b = 3;
-				for(int i = 0; i < b; i++) {
-					bx[i] = Math.random();
-					bY[i] = Math.random();
-					bxv[i] = Math.random() * (uv - lv) + lv;
-					bYv[i] = Math.random() * (uv - lv) + lv;
-					s = 0;
-					st = System.currentTimeMillis();
-					dt = System.currentTimeMillis();
-					px = 0.5;
-					py = 0.5;
-				}
-				
-				
-			}
-			
-			if(StdDraw.isKeyPressed(KeyEvent.VK_W)) {
-				py = py + ps;
-			}
-			if(StdDraw.isKeyPressed(KeyEvent.VK_S)) {
-				py = py - ps;
-			}
-			if(StdDraw.isKeyPressed(KeyEvent.VK_A)) {
-				px = px - ps;
-			}
-			if(StdDraw.isKeyPressed(KeyEvent.VK_D)) {
-				px = px + ps;
-			}
-			
-			if(px > 1) {
-				px = 1;
-			}
-			if(px < 0) {
-				px = 0;
-			}
-			if(py > 1) {
-				py = 1;
-			}
-			if(py < 0) {
-				py = 0;
-			}
-			
-			long now = System.currentTimeMillis();
-			if(now > st + 1000) {
-				s++;
-				if(s > hs) {
-					hs = s;
-				}
-				st = now;
-			}
-			
-			if(now > dt + 10000) {
-				b++;
-				double[] ballXnew = new double[b];
-				double[] ballYnew = new double[b];
-				double[] ballXVnew = new double[b];
-				double[] ballYVnew = new double[b];
-				for(int i = 0; i < b - 1; i++) {
-					ballXnew[i] = bx[i];
-					ballYnew[i] = bY[i];
-					ballXVnew[i] = bxv[i];
-					ballYVnew[i] = bYv[i];
-				}
-				ballXnew[b-1] = Math.random();
-				ballYnew[b-1] = Math.random();
-				ballXVnew[b-1] = Math.random() * (uv - lv) + lv;
-				ballYVnew[b-1] = Math.random() * (uv - lv) + lv;
-				bx = ballXnew;
-				bY = ballYnew;
-				bxv = ballXVnew;
-				bYv = ballYVnew;
-				dt = now;
-			}
-			StdDraw.setPenColor(Color.red);
-			for(int i = 0; i < b; i++) {
-				StdDraw.filledCircle(bx[i], bY[i], r);
-			}
-			
-			StdDraw.setPenColor(Color.black);
-			StdDraw.filledCircle(px, py, r);
-			StdDraw.text(0.5, 0.1, "Score: " + s + " High Score: " + hs);
+			render();
 			
 			StdDraw.show();
 			StdDraw.pause(10);
-			
 		}
+	}
+
+	private void checkPlayerCollided() {
+		boolean playerCollided = checkPlayerCollisions();
+		
+		if(playerCollided) {
+			resetGame();
+		}
+	}
+
+	private void updateBalls() {
+		for(int i = 0; i < ballCount; i++) {
+			ballX[i] = ballX[i] + ballXVelocity[i];
+			ballY[i] = ballY[i] + ballYVelocity[i];
+			
+			if(ballX[i] + radius > 1 || ballX[i] - radius < 0) { 
+				ballXVelocity[i] = -ballXVelocity[i];
+			}
+			if(ballY[i] + radius > 1 || ballY[i] - radius < 0) { 
+				ballYVelocity[i] = -ballYVelocity[i];
+			}
+			
+			for(int j = 0; j < ballCount; j++) {
+				if(i != j) {
+					double distance = Math.sqrt(Math.pow(ballX[i] - ballX[j], 2) + Math.pow(ballY[i] - ballY[j], 2));
+					if(distance < 2 * radius) {
+						ballXVelocity[i] = -ballXVelocity[i];
+						ballYVelocity[i] = -ballYVelocity[i];
+					}
+				}
+			}
+		}
+	}
+
+	private boolean checkPlayerCollisions() {
+		for(int i = 0; i < ballCount; i++) {
+			double distance = Math.sqrt(Math.pow(ballX[i] - playerX, 2) + Math.pow(ballY[i] - playerY, 2));
+			if(distance < 2 * radius) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void resetGame() {
+		ballCount = 3;
+		initializeBalls();
+		score = 0;
+		scoreTimer = System.currentTimeMillis();
+		ballAddTimer = System.currentTimeMillis();
+		playerX = 0.5;
+		playerY = 0.5;
+	}
+
+	private void handlePlayerInput() {
+		if(StdDraw.isKeyPressed(KeyEvent.VK_W)) {
+			playerY = playerY + playerSpeed;
+		}
+		if(StdDraw.isKeyPressed(KeyEvent.VK_S)) {
+			playerY = playerY - playerSpeed;
+		}
+		if(StdDraw.isKeyPressed(KeyEvent.VK_A)) {
+			playerX = playerX - playerSpeed;
+		}
+		if(StdDraw.isKeyPressed(KeyEvent.VK_D)) {
+			playerX = playerX + playerSpeed;
+		}
+	}
+
+	private void constrainPlayerPosition() {
+		if(playerX > 1) {
+			playerX = 1;
+		}
+		if(playerX < 0) {
+			playerX = 0;
+		}
+		if(playerY > 1) {
+			playerY = 1;
+		}
+		if(playerY < 0) {
+			playerY = 0;
+		}
+	}
+
+	private void updateScore() {
+		long currentTime = System.currentTimeMillis();
+		if(currentTime > scoreTimer + 1000) {
+			score++;
+			if(score > highscore) {
+				highscore = score;
+			}
+			scoreTimer = currentTime;
+		}
+	}
+
+	private void addNewBall() {
+		long currentTime = System.currentTimeMillis();
+		if(currentTime > ballAddTimer + 10000) {
+			ballCount++;
+			double[] newBallX = new double[ballCount];
+			double[] newBallY = new double[ballCount];
+			double[] newBallXVelocity = new double[ballCount];
+			double[] newBallYVelocity = new double[ballCount];
+			
+			for(int i = 0; i < ballCount - 1; i++) {
+				newBallX[i] = ballX[i];
+				newBallY[i] = ballY[i];
+				newBallXVelocity[i] = ballXVelocity[i];
+				newBallYVelocity[i] = ballYVelocity[i];
+			}
+			
+			newBallX[ballCount-1] = Math.random();
+			newBallY[ballCount-1] = Math.random();
+			newBallXVelocity[ballCount-1] = Math.random() * (bigBallVelocity - smallBallVelocity) + smallBallVelocity;
+			newBallYVelocity[ballCount-1] = Math.random() * (bigBallVelocity - smallBallVelocity) + smallBallVelocity;
+			
+			ballX = newBallX;
+			ballY = newBallY;
+			ballXVelocity = newBallXVelocity;
+			ballYVelocity = newBallYVelocity;
+			ballAddTimer = currentTime;
+		}
+	}
+
+	private void render() {
+		StdDraw.setPenColor(Color.red);
+		for(int i = 0; i < ballCount; i++) {
+			StdDraw.filledCircle(ballX[i], ballY[i], radius);
+		}
+		
+		StdDraw.setPenColor(Color.black);
+		StdDraw.filledCircle(playerX, playerY, radius);
+		StdDraw.text(0.5, 0.1, "Score: " + score + " High Score: " + highscore);
 	}
 }
