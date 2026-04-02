@@ -4,21 +4,21 @@ import java.awt.event.KeyEvent;
 import edu.princeton.cs.introcs.StdDraw;
 
 public class Game {
-	private double smallBallVelocity = 0.005;
-	private double bigBallVelocity = 0.01;
-	private int ballCount = 3;
-	private double[] ballX;
-	private double[] ballY;
-	private double[] ballXVelocity;
-	private double[] ballYVelocity;
-	private double radius = 0.025;
-	private int score = 0;
-	private int highscore = 0;
-	private double playerX = 0.5;
-	private double playerY = 0.5;
-	private double playerSpeed = 0.01;
-	private long scoreTimer;
-	private long ballAddTimer;
+	    double smallBallVelocity = 0.005;
+		double bigBallVelocity = 0.01;
+		int ballCount = 3;
+		double radius = 0.025;
+		int score = 0;
+		int highscore = 0;
+		double playerX = 0.5;
+		double playerY = 0.5;
+		double playerSpeed = 0.01;
+		double[] ballX = new double[ballCount];
+		double[] ballY = new double[ballCount];
+		double[] ballXVelocity = new double[ballCount];
+		double[] ballYVelocity = new double[ballCount];
+	    long scoreTimer;
+	    long ballAddTimer;
 
 	public Game() {
 		scoreTimer = System.currentTimeMillis();
